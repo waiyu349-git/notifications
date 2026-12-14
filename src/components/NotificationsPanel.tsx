@@ -165,33 +165,33 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ coordina
               role="listitem"
               className={`notif-row ${item.read ? 'is-read' : 'is-unread'} sev-${item.severity}`}
             >
-              <div className="notif-content">
-                <div className="notif-title-row">
-                  <span className="notif-title">{item.title}</span>
+              <div className="notif-title-row">
+                <span className="notif-title">{item.title}</span>
+                <div className="notif-title-right">
                   <span className="notif-meta">
                     #{item.id} · {item.category}
                   </span>
+                  <div className="notif-actions">
+                    {!item.read ? (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-secondary"
+                        onClick={() =>
+                          void notificationsStore.markReadOptimistic(item.id, {
+                            simulateError: simulateReadError,
+                            onSuccess: () => coordinator?.broadcastMarkRead(item.id),
+                          })
+                        }
+                      >
+                        Mark read
+                      </button>
+                    ) : (
+                      <span className="read-tag">Read</span>
+                    )}
+                  </div>
                 </div>
-                <p className="notif-body">{item.body}</p>
               </div>
-              <div className="notif-actions">
-                {!item.read ? (
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-secondary"
-                    onClick={() =>
-                      void notificationsStore.markReadOptimistic(item.id, {
-                        simulateError: simulateReadError,
-                        onSuccess: () => coordinator?.broadcastMarkRead(item.id),
-                      })
-                    }
-                  >
-                    Mark read
-                  </button>
-                ) : (
-                  <span className="read-tag">Read</span>
-                )}
-              </div>
+              <p className="notif-body">{item.body}</p>
             </div>
           )}
         />
