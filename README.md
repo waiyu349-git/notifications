@@ -1,6 +1,7 @@
 # PulseHub — Real-Time Social & Notifications Platform
 
-[![CI/CD](https://github.com/waiyu349-git/notifications/actions/workflows/ci.yml/badge.svg)](https://github.com/waiyu349-git/notifications/actions/workflows/ci.yml)
+[![CI](https://github.com/waiyu349-git/notifications/actions/workflows/ci.yml/badge.svg)](https://github.com/waiyu349-git/notifications/actions/workflows/ci.yml)
+[![CD](https://github.com/waiyu349-git/notifications/actions/workflows/cd.yml/badge.svg)](https://github.com/waiyu349-git/notifications/actions/workflows/cd.yml)
 
 Full-stack TypeScript + React + Node.js implementation of [system_design.md](./system_design.md), unifying:
 
