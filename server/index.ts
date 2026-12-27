@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
 import http from 'node:http';
+import path from 'node:path';
 import { URL } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
 import type {
@@ -21,6 +23,81 @@ import { NotificationBroker } from './pubsub.ts';
 const PORT = Number(process.env.PORT ?? 4000);
 const DEFAULT_USER_ID = 'user-demo';
 const TOKEN_TTL_MS = 60_000; // Short-lived 60s token to exercise proactive refresh in UI
+const DIST_DIR = path.resolve(process.cwd(), 'dist');
+
+const MIME_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+};
+
+async function tryServeStatic(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  pathname: string,
+): Promise<boolean> {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+  if (
+    pathname.startsWith('/api/') ||
+    pathname.startsWith('/sse/') ||
+    pathname === '/graphql' ||
+    pathname === '/ws'
+  ) {
+    return false;
+  }
+
+  const relativePath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  const candidate = path.resolve(DIST_DIR, relativePath);
+  if (candidate !== DIST_DIR && !candidate.startsWith(DIST_DIR + path.sep)) {
+    return false;
+  }
+
+  let filePath: string | null = null;
+  try {
+    const stat = await fs.stat(candidate);
+    if (stat.isFile()) {
+      filePath = candidate;
+    }
+  } catch {
+    // Fall through to SPA fallback check
+  }
+
+  if (!filePath && !path.extname(relativePath)) {
+    const fallback = path.join(DIST_DIR, 'index.html');
+    try {
+      const stat = await fs.stat(fallback);
+      if (stat.isFile()) {
+        filePath = fallback;
+      }
+    } catch {
+      // dist/index.html not present
+    }
+  }
+
+  if (!filePath) return false;
+
+  const content = await fs.readFile(filePath);
+  const ext = path.extname(filePath).toLowerCase();
+  const contentType = MIME_TYPES[ext] ?? 'application/octet-stream';
+  const cacheControl = pathname.startsWith('/assets/')
+    ? 'public, max-age=31536000, immutable'
+    : 'no-cache';
+
+  res.writeHead(200, {
+    'Content-Type': contentType,
+    'Cache-Control': cacheControl,
+  });
+  res.end(req.method === 'HEAD' ? undefined : content);
+  return true;
+}
 
 const broker = new NotificationBroker();
 const catalog = createSeedCatalog(160);
@@ -146,6 +223,15 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
+    // 0. Container / orchestrator health check
+    if (req.method === 'GET' && pathname === '/healthz') {
+      sendJson(res, 200, {
+        status: 'ok',
+        leaderboardBackend: leaderboardStore?.backendName ?? 'initializing',
+      });
+      return;
+    }
+
     // 1. Short-lived realtime token minting
     if (req.method === 'POST' && pathname === '/api/realtime/token') {
       const issued = mintToken(DEFAULT_USER_ID);
@@ -395,6 +481,10 @@ const server = http.createServer(async (req, res) => {
         }),
       });
       sendJson(res, result.status, result.payload);
+      return;
+    }
+
+    if (await tryServeStatic(req, res, pathname)) {
       return;
     }
 

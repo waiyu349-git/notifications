@@ -1,5 +1,7 @@
 # PulseHub — Real-Time Social & Notifications Platform
 
+[![CI/CD](https://github.com/waiyu349-git/notifications/actions/workflows/ci.yml/badge.svg)](https://github.com/waiyu349-git/notifications/actions/workflows/ci.yml)
+
 Full-stack TypeScript + React + Node.js implementation of [system_design.md](./system_design.md), unifying:
 
 1. **Real-Time Notifications (`SSE` + `SharedWorker` / `BroadcastChannel` + Long Polling Fallback)**
@@ -41,3 +43,20 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+## Run with Docker (Container Delivery)
+
+On every push to `main`, GitHub Actions builds the multi-stage Docker image and publishes it to GitHub Container Registry (GHCR):
+
+```bash
+docker run -p 4000:4000 ghcr.io/waiyu349-git/notifications:latest
+```
+
+Or build and run locally:
+
+```bash
+docker build -t notifications .
+docker run -p 4000:4000 notifications
+```
+
+Optionally connect Redis by passing `-e REDIS_URL=redis://host.docker.internal:6379`. The container serves the full app (frontend, REST, GraphQL BFF, SSE, and WebSockets) at `http://localhost:4000` with a healthcheck endpoint at `http://localhost:4000/healthz`.
