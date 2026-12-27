@@ -20,7 +20,7 @@ const SORT_OPTIONS: DropdownOption<string>[] = [
 ];
 
 function createCardArtworkUrl(item: CatalogItem): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${item.accentColor}"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="320" height="140" fill="url(#g)"/><circle cx="265" cy="36" r="42" fill="rgba(255,255,255,0.12)"/><text x="16" y="114" fill="#ffffff" font-family="system-ui,sans-serif" font-size="16" font-weight="700">${item.category}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${item.accentColor}" stop-opacity="0.18"/><stop offset="100%" stop-color="#f8fafc" stop-opacity="1"/></linearGradient></defs><rect width="320" height="140" fill="#f8fafc"/><rect width="320" height="140" fill="url(#g)"/><g stroke="${item.accentColor}" stroke-width="1.2" opacity="0.28" fill="none"><path d="M170 -10 C215 30, 235 90, 310 150"/><path d="M196 -10 C240 32, 260 88, 332 150"/><path d="M222 -10 C265 34, 285 86, 354 150"/></g><rect x="14" y="96" width="${Math.max(76, item.category.length * 8.5 + 24)}" height="28" rx="14" fill="#ffffff" stroke="${item.accentColor}" stroke-opacity="0.35"/><text x="26" y="114" fill="${item.accentColor}" font-family="system-ui,sans-serif" font-size="12" font-weight="600">${item.category}</text></svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
@@ -196,7 +196,7 @@ export const CatalogGrid: React.FC = () => {
           <input
             id="catalog-search-input"
             type="search"
-            className="text-input"
+            className="text-input search-input"
             placeholder="Title, studio, or tag (e.g. sci-fi, co-op)..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}

@@ -20,7 +20,10 @@ const LeaderboardRow = React.memo(function LeaderboardRow({
     >
       <span className="lb-rank">#{entry.rank}</span>
       <span className="lb-name">{entry.name}</span>
-      <span className="lb-delta" aria-label={`Rank change ${entry.deltaRank}`}>
+      <span
+        className={`lb-delta ${entry.deltaRank > 0 ? 'is-up' : entry.deltaRank < 0 ? 'is-down' : ''}`.trim()}
+        aria-label={`Rank change ${entry.deltaRank}`}
+      >
         {entry.deltaRank > 0 ? `▲ ${entry.deltaRank}` : entry.deltaRank < 0 ? `▼ ${Math.abs(entry.deltaRank)}` : '—'}
       </span>
       <span className="lb-score">{entry.score.toLocaleString()}</span>

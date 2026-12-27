@@ -104,7 +104,7 @@ export const NotificationsPanel: React.FC<NotificationsPanelProps> = ({ coordina
         </button>
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="btn btn-accent btn-sm"
           disabled={simulatingBurst}
           onClick={() => void triggerBurst(80)}
         >
