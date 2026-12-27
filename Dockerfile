@@ -1,5 +1,5 @@
 # Stage 1: Install all dependencies and build the Vite frontend + typecheck
-FROM node:22-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
